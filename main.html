@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GROK 6.71 PRO | Winter Music UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-accent: #38bdf8; 
+            --grok-blue: #0ea5e9;
+            --tg-blue: #2481cc;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --frost-white: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            background: #020617; 
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; 
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        /* --- Winter Animated Background --- */
+        .bg-animate {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(125deg, #020617 0%, #0c4a6e 50%, #000000 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            pointer-events: none;
+            z-index: 1000;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(360deg); }
+        }
+
+        .bg-dots {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(#38bdf815 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        #app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 2.2cm 14px 10px 14px; 
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Music Toggle Button */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 2000;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .music-control.playing i {
+            animation: pulse-music 1.5s infinite;
+        }
+
+        @keyframes pulse-music {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .profile-compact {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1.2rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            backdrop-filter: blur(12px);
+        }
+
+        /* --- Frosty Frame for Avatar --- */
+        .avatar-glow {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            position: relative;
+            background: linear-gradient(45deg, #38bdf8, #e0f2fe, #38bdf8);
+            background-size: 200% 200%;
+            animation: ice-shimmer 3s infinite;
+            padding: 3px; /* Frame width */
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .user-avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 15px;
+            background: #020617;
+        }
+
+        /* --- Frosty Frame for Logo --- */
+        .main-logo-circle {
+            width: 46px;
+            height: 46px;
+            background: #000;
+            border-radius: 50%;
+            border: 2px solid #e0f2fe;
+            z-index: 10;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: -10px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            position: relative;
+        }
+
+        .main-logo-circle::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border: 2px solid transparent;
+            border-top-color: #38bdf8;
+            border-radius: 50%;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes ice-shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .logo-badge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100px;
+        }
+
+        .brand-badge {
+            background: #000;
+            color: #fff;
+            padding: 10px 6px 4px 6px;
+            border-radius: 6px;
+            font-size: 8px;
+            font-weight: 900;
+            font-style: italic;
+            text-transform: uppercase;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .app-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 1.2rem;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            backdrop-filter: blur(5px);
+            position: relative;
+        }
+
+        .section-label {
+            font-size: 9px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .input-style {
+            background: rgba(2, 6, 23, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 0.8rem;
+            padding: 10px 14px;
+            width: 100%;
+            color: white;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            outline: none;
+            cursor: pointer;
+        }
+
+        #platform-dropdown {
+            position: absolute;
+            top: 105%; 
+            left: 0;
+            right: 0;
+            background: #0c4a6e;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            border-radius: 0.8rem;
+            z-index: 9999; 
+            overflow: hidden;
+            max-height: 250px;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            display: none;
+            flex-direction: column;
+            margin-top: 2px;
+        }
+
+        .platform-item {
+            padding: 10px 14px; /* Reduced padding */
+            border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- Small Platform Icons --- */
+        .platform-item img {
+            width: 18px; /* Reduced from 22px+ */
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .platform-item:hover { background: rgba(56, 189, 248, 0.2); }
+
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .network-btn {
+            height: 70px;
+            border-radius: 0.8rem;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.02);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .network-btn img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            filter: grayscale(100%) opacity(0.6);
+            transition: 0.3s;
+        }
+
+        .network-btn span {
+            font-size: 8px;
+            font-weight: 900;
+            color: #64748b;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+
+        .network-selected {
+            border-color: #fff;
+            background: rgba(14, 165, 233, 0.15);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .network-selected img { filter: grayscale(0%) opacity(1); transform: scale(1.1); }
+        .network-selected span { color: white; }
+
+        .amount-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .amount-chip {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 18px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .amount-chip .val {
+            font-size: 14px;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .amount-chip .price-tag {
+            font-size: 16px;
+            color: var(--grok-blue);
+            font-weight: 900;
+            text-shadow: 0 0 5px rgba(14, 165, 233, 0.2);
+            transition: all 0.5s ease;
+        }
+
+        .amount-chip.active {
+            border-color: #fff;
+            background: rgba(14, 165, 233, 0.15);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .discount-active .price-tag {
+            color: #22c55e;
+            text-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+            transform: scale(1.1);
+        }
+
+        .start-groking-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #075985, #38bdf8, #075985);
+            background-size: 200% auto;
+            color: white;
+            border-radius: 1.1rem;
+            padding: 16px;
+            font-weight: 900;
+            font-size: 1rem;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+            cursor: pointer;
+            border: none;
+            animation: shine 3s linear infinite, grow 2s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+        @keyframes grow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+
+        #entry-modal, #purchase-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 99999999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #entry-modal { display: flex; }
+
+        .warning-card {
+            background: rgba(2, 6, 23, 0.9);
+            border: 1px solid #38bdf8;
+            border-radius: 1.5rem;
+            padding: 24px;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
+        }
+
+        .agree-btn {
+            background: #0ea5e9;
+            color: white;
+            font-weight: 900;
+            width: 100%;
+            padding: 14px;
+            border-radius: 0.8rem;
+            text-transform: uppercase;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .for-you-menu {
+            position: absolute;
+            bottom: 75px; 
+            right: 0;
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            width: 220px;
+            z-index: 2000;
+            transform-origin: bottom right;
+            animation: gridIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes gridIn {
+            from { opacity: 0; transform: scale(0.5) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .menu-square {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 1rem;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .for-you-fab {
+            background: #000;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--grok-blue);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+            cursor: pointer;
+            width: fit-content;
+            align-self: flex-end;
+        }
+
+        .referral-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(56, 189, 248, 0.3);
+            border-radius: 0.8rem;
+            padding: 10px;
+            width: 100%;
+            color: #38bdf8;
+            text-align: center;
+            font-weight: 900;
+            font-size: 12px;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .app-card::after {
+            content: "❄";
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            font-size: 10px;
+            color: rgba(56, 189, 248, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animate"></div>
+    <div class="bg-dots"></div>
+
+    <!-- Music Control -->
+    <div id="music-btn" class="music-control" onclick="toggleMusic()">
+        <i class="fas fa-music"></i>
+    </div>
+    <audio id="bg-audio" src="santa.mp3" loop></audio>
+
+    <!-- Entry Warning Modal -->
+    <div id="entry-modal">
+        <div class="warning-card">
+            <i class="fas fa-snowflake text-sky-400 text-5xl mb-4 animate-pulse"></i>
+            <h2 class="text-white font-black text-lg mb-4 uppercase">Winter Protocol Notice</h2>
+            <div class="text-[10px] text-white font-bold leading-relaxed mb-6 uppercase">
+                Purchases are limited to <span class="text-sky-400">once per day</span>.<br><br>
+                Maximum limit per transaction is <span class="text-sky-400">300k USDT</span>.<br><br>
+                Fake transactions lead to a <span class="text-sky-400">permanent device ban</span>.
+            </div>
+            <button onclick="closeModal('entry-modal')" class="agree-btn">I UNDERSTAND & AGREE</button>
+        </div>
+    </div>
+
+    <!-- Purchase Status Modal -->
+    <div id="purchase-modal">
+        <div class="warning-card border-slate-500">
+            <i class="fas fa-history text-slate-400 text-5xl mb-4"></i>
+            <h2 class="text-white font-black text-lg mb-4 uppercase">GET 1K FREE FLASH FOR EVERY 3 FRIENDS</h2>
+            <p class="text-[11px] text-slate-400 font-bold uppercase mb-6">No previous purchases found for this user.</p>
+            <button onclick="closeModal('purchase-modal')" class="agree-btn !bg-slate-700">BACK TO HOME</button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-slate-950 z-[9999999] hidden flex-col items-center justify-center">
+        <div class="relative"><i class="fas fa-snowflake text-5xl text-sky-500 animate-spin"></i></div>
+        <div class="w-64 h-1 bg-white/5 rounded-full mt-8 overflow-hidden">
+            <div id="loader-fill" class="h-full w-0 bg-sky-500 transition-all duration-300"></div>
+        </div>
+        <div class="text-sky-400 font-black text-[10px] mt-4 uppercase tracking-[2px]">Processing Snow Crystals...</div>
+    </div>
+
+    <div id="app-container">
+        <!-- Header -->
+        <div class="profile-compact">
+            <div class="avatar-glow"><img src="https://via.placeholder.com/100" id="user-img" class="user-avatar" alt="User Avatar"></div>
+            <div class="flex-1">
+                <h2 id="user-name" class="text-white text-sm font-black leading-none uppercase">Syncing...</h2>
+                <span id="user-id" class="text-[10px] font-bold text-sky-400">ID: 0000000000</span>
+            </div>
+            <div class="logo-badge-container">
+                <div class="main-logo-circle"><img src="logo.gif" alt="G Logo"></div>
+                <div class="brand-badge">GROK 6.80 <span class="text-sky-500">WINTER</span></div>
+            </div>
+        </div>
+
+        <form id="order-form" class="flex flex-col flex-1 pb-44 overflow-y-auto space-y-2">
+            <div class="app-card" style="z-index: 100;">
+                <span class="section-label">Node Source</span>
+                <div id="platform-trigger" class="input-style" onclick="toggleDropdown(event)">
+                    <div class="flex items-center gap-2">
+                        <img id="p-icon" src="" class="hidden w-4 h-4 object-contain">
+                        <span id="p-name" class="opacity-40">Select Platform...</span>
+                    </div>
+                    <i class="fas fa-chevron-down text-[8px]"></i>
+                </div>
+                <div id="platform-dropdown"></div>
+                <input type="hidden" id="val-p" required>
+            </div>
+
+            <div class="app-card">
+                <span class="section-label">Target Address</span>
+                <input type="text" id="address" placeholder="Destination Hash..." class="input-style" required oninput="detect(this.value)">
+            </div>
+
+            <div class="app-card">
+                <span class="section-label">Snow Protocol</span>
+                <div class="network-grid">
+                    <div id="n-trx" class="network-btn" onclick="setNet('TRC20', this)">
+                        <img src="https://cryptologos.cc/logos/tron-trx-logo.png?v=025" alt="TRX">
+                        <span>TRC20</span>
+                    </div>
+                    <div id="n-btc" class="network-btn" onclick="setNet('TON', this)">
+                        <img src="https://cryptologos.cc/logos/toncoin-ton-logo.png?v=025" alt="TON">
+                        <span>TON</span>
+                    </div>
+                    <div id="n-bep" class="network-btn" onclick="setNet('BEP20', this)">
+                        <img src="https://cryptologos.cc/logos/bnb-bnb-logo.png?v=025" alt="BNB">
+                        <span>BEP20</span>
+                    </div>
+                </div>
+                <input type="hidden" id="val-n" required>
+            </div>
+
+            <div class="app-card">
+                <span class="section-label">Crystal Volume</span>
+                <div id="amount-container" class="amount-grid">
+                    <div class="amount-chip" onclick="setAmt(300, this)">
+                        <span class="val">300 USDT</span>
+                        <span id="price-300" class="price-tag">69$</span>
+                    </div>
+                    <div class="amount-chip" onclick="setAmt(1000, this)">
+                        <span class="val">1,000 USDT</span>
+                        <span id="price-1000" class="price-tag">230$</span>
+                    </div>
+                    <div class="amount-chip" onclick="setAmt(2000, this)">
+                        <span class="val">2,000 USDT</span>
+                        <span id="price-2000" class="price-tag">460$</span>
+                    </div>
+                    <div class="amount-chip" onclick="setAmt(5000, this)">
+                        <span class="val">5,000 USDT</span>
+                        <span id="price-5000" class="price-tag">1150$</span>
+                    </div>
+                </div>
+                <input type="hidden" id="val-a" required>
+
+                <div class="mt-4">
+                    <span class="section-label">ENTER YOUR FRIND CODE</span>
+                    <input type="text" id="ref-code" placeholder="Enter Winter Discount Code" class="referral-input" oninput="applyReferral(this.value)">
+                    <div id="ref-status" class="text-[8px] text-center mt-1 hidden font-bold"></div>
+                </div>
+            </div>
+        </form>
+
+        <div class="fixed bottom-8 left-0 right-0 max-w-[480px] mx-auto px-4 flex flex-col gap-4">
+            <div class="relative flex justify-end">
+                <div id="fab-menu" class="for-you-menu">
+                    <div class="menu-square" onclick="showYouCode()"><i class="fas fa-snowflake text-sky-500"></i><span>YOU CODE</span></div>
+                    <div class="menu-square" onclick="window.open('https://t.me/ZhangHaoyu1921', '_blank')"><i class="fas fa-igloo text-sky-500"></i><span>Support</span></div>
+                    <div class="menu-square" onclick="window.open('https://t.me/marcocavicchioliufficiale', '_blank')"><i class="fab fa-telegram-plane text-sky-400"></i><span>Node</span></div>
+                    <div class="menu-square" onclick="toggleFab()"><i class="fas fa-times text-slate-500"></i><span>Close</span></div>
+                </div>
+                <div id="main-fab" class="for-you-fab" onclick="toggleFab()"><i class="fas fa-wind text-sky-400"></i> Winter Center</div>
+            </div>
+            <button type="button" onclick="handleSubmit()" class="start-groking-btn">Start Frost Process <i class="fas fa-icicles"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready(); tg.expand();
+
+        let isDiscounted = false; 
+        const validDiscountCodes = ["282872", "728287", "828282", "162728", "182882", "427282", "111828"];
+
+        // Audio Management
+        const audio = document.getElementById('bg-audio');
+        const musicBtn = document.getElementById('music-btn');
+        let musicStarted = false;
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                musicBtn.classList.add('playing');
+                musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            } else {
+                audio.pause();
+                musicBtn.classList.remove('playing');
+                musicBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        }
+
+        document.body.addEventListener('click', () => {
+            if (!musicStarted) {
+                audio.play().then(() => {
+                    musicBtn.classList.add('playing');
+                    musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                }).catch(err => console.log("Auto-play blocked"));
+                musicStarted = true;
+            }
+        }, { once: true });
+
+        // Snowflake Generator
+        function createSnowflakes() {
+            const container = document.body;
+            for (let i = 0; i < 20; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerHTML = '❄';
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                flake.style.opacity = Math.random();
+                flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                container.appendChild(flake);
+                
+                flake.addEventListener('animationiteration', () => {
+                    flake.style.left = Math.random() * 100 + 'vw';
+                });
+            }
+        }
+        createSnowflakes();
+
+        function initializeProfile() {
+            const user = tg.initDataUnsafe?.user;
+            if (user) {
+                const fullName = (user.first_name + " " + (user.last_name || "")).trim();
+                document.getElementById('user-name').innerText = fullName.toUpperCase();
+                document.getElementById('user-id').innerText = `ID: ${user.id}`;
+                if (user.photo_url) {
+                    document.getElementById('user-img').src = user.photo_url;
+                } else {
+                    const initials = fullName.charAt(0).toUpperCase();
+                    document.getElementById('user-img').src = `https://ui-avatars.com/api/?name=${initials}&background=0ea5e9&color=fff&bold=true`;
+                }
+            } else {
+                document.getElementById('user-name').innerText = "GUEST USER";
+                document.getElementById('user-id').innerText = "ID: OFFLINE";
+            }
+        }
+        initializeProfile();
+
+        function closeModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            tg.HapticFeedback.notificationOccurred('success'); 
+        }
+
+        function showYouCode() {
+            toggleFab(); 
+            document.getElementById('purchase-modal').style.display = 'flex';
+            tg.HapticFeedback.impactOccurred('medium');
+        }
+
+        const platforms = [
+            { n: 'Binance', i: 'binance.png' }, { n: 'Bybit', i: 'bybit.png' },
+            { n: 'Mexc', i: 'mexc.png' }, { n: '1xbet', i: '1xbet.png' },
+            { n: 'Linebet', i: 'linebet.png' }, { n: 'Melbet', i: 'malbet.png' },
+            { n: 'Megapari', i: 'megapari.png' }, { n: 'Trust Wallet', i: 'trustwallet.png' },
+            { n: 'MetaMask', i: 'metamask.png' }, { n: 'Phantom', i: 'phantom.png' },
+            { n: 'TronLink', i: 'tronlink.png' }, { n: 'XM', i: 'xm.png' },
+            { n: 'Tickmill', i: 'tickmall.png' }, { n: 'Exness', i: 'exness.png' },
+            { n: 'Quotex', i: 'quotex.png' }, { n: 'eToro', i: 'etoro.png' }
+        ];
+
+        const drop = document.getElementById('platform-dropdown');
+        platforms.forEach(p => {
+            const el = document.createElement('div'); el.className = 'platform-item';
+            el.innerHTML = `<img src="${p.i}" onerror="this.src='https://via.placeholder.com/22/0ea5e9/FFFFFF?text=${p.n[0]}'"><span>${p.n}</span>`;
+            el.onclick = (e) => {
+                e.stopPropagation();
+                document.getElementById('p-name').innerText = p.n;
+                document.getElementById('p-name').classList.remove('opacity-40');
+                const icon = document.getElementById('p-icon');
+                icon.src = p.i; icon.classList.remove('hidden');
+                document.getElementById('val-p').value = p.n;
+                drop.style.display = 'none';
+                tg.HapticFeedback.selectionChanged();
+            };
+            drop.appendChild(el);
+        });
+
+        function toggleDropdown(e) { 
+            e.stopPropagation();
+            drop.style.display = drop.style.display === 'flex' ? 'none' : 'flex'; 
+            tg.HapticFeedback.impactOccurred('light');
+        }
+
+        function toggleFab() { 
+            const menu = document.getElementById('fab-menu');
+            const isVisible = menu.style.display === 'grid';
+            menu.style.display = isVisible ? 'none' : 'grid';
+            tg.HapticFeedback.impactOccurred('medium');
+        }
+
+        function applyReferral(val) {
+            const status = document.getElementById('ref-status');
+            const container = document.getElementById('amount-container');
+            const p300 = document.getElementById('price-300');
+            const p1000 = document.getElementById('price-1000');
+            const p2000 = document.getElementById('price-2000');
+            const p5000 = document.getElementById('price-5000');
+
+            if (validDiscountCodes.includes(val)) {
+                isDiscounted = true;
+                container.classList.add('discount-active');
+                p300.innerText = "15$";
+                p1000.innerText = "50$";
+                p2000.innerText = "100$";
+                p5000.innerText = "250$";
+                status.innerText = "✓ Winter Discount Activated";
+                status.className = "text-[8px] text-center mt-1 block font-bold text-green-400";
+                tg.HapticFeedback.notificationOccurred('success');
+            } else {
+                isDiscounted = false;
+                container.classList.remove('discount-active');
+                p300.innerText = "69$";
+                p1000.innerText = "230$";
+                p2000.innerText = "460$";
+                p5000.innerText = "1150$";
+                status.innerText = val.length > 0 ? "✗ Invalid Winter Code" : "";
+                status.className = "text-[8px] text-center mt-1 block font-bold text-sky-500";
+            }
+        }
+
+        function setNet(n, el) {
+            document.querySelectorAll('.network-btn').forEach(b => b.classList.remove('network-selected'));
+            el.classList.add('network-selected');
+            document.getElementById('val-n').value = n;
+        }
+
+        function setAmt(a, el) {
+            document.querySelectorAll('.amount-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('val-a').value = a;
+        }
+
+        function detect(v) {
+            if (v.startsWith('T') && v.length >= 30) setNet('TRC20', document.getElementById('n-trx'));
+            else if (v.startsWith('0x')) setNet('BEP20', document.getElementById('n-bep'));
+        }
+
+        function handleSubmit() {
+            const amount = document.getElementById('val-a').value;
+            const platform = document.getElementById('val-p').value;
+
+            if(!amount || !platform) {
+                tg.HapticFeedback.notificationOccurred('error');
+                return;
+            }
+
+            const overlay = document.getElementById('loading-overlay');
+            overlay.style.display = 'flex';
+            
+            let p = 0;
+            const i = setInterval(() => {
+                p += 2;
+                document.getElementById('loader-fill').style.width = p + "%";
+                if(p >= 100) { 
+                    clearInterval(i);
+                    let targetPage = "";
+                    if (isDiscounted) {
+                        if (amount === "300") targetPage = "16.html";
+                        else if (amount === "1000") targetPage = "50.html";
+                        else if (amount === "2000") targetPage = "100.html";
+                        else if (amount === "5000") targetPage = "250.html";
+                    } else {
+                        if (amount === "300") targetPage = "69.html";
+                        else if (amount === "1000") targetPage = "230.html";
+                        else if (amount === "2000") targetPage = "460.html";
+                        else if (amount === "5000") targetPage = "1150.html";
+                    }
+                    if (targetPage) window.location.href = targetPage;
+                }
+            }, 50);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!drop.contains(e.target) && e.target.id !== 'platform-trigger') drop.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
+

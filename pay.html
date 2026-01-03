@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Payment Selection - Black Friday Theme</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* --- START OF BLACK FRIDAY THEME STYLES --- */
+        :root {
+            /* --- PRIMARY ACCENT COLORS (GOLD/AMBER) --- */
+            --primary-accent: #F59E0B; /* Amber 500 - Main Accent (Gold) */
+            --primary-light: #FCD34D; /* Amber 300 - Subtle Accent */
+            
+            /* --- DARK THEME BASE COLORS --- */
+            --body-bg: #0A0A0A; /* Deep Black Background */
+            --card-bg-transparent: rgba(17, 24, 39, 0.8); /* Dark Glass (Dark Gray 900) */
+            --input-bg: rgba(31, 41, 55, 0.7); /* Darker Input Background */
+            --text-dark: #F3F4F6; /* Light Text */
+            
+            --warning-color: #DC2626; /* Red 600 - For warnings/selection border */
+        }
+        
+        /* Gradient Background with animation for 'متوج متحرك' */
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            /* New Radiant Dark/Gold Gradient Background */
+            background: linear-gradient(-45deg, #0A0A0A, #1F2937, #374151, #1F2937, #0A0A0A); 
+            background-size: 400% 400%;
+            animation: gradient-shift 20s ease infinite;
+            
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0; 
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow: hidden; /* Keep the body overflow hidden to center */
+        }
+
+        /* Glassmorphism Effect for Card and Modal - UPDATED */
+        .glass-container {
+            background-color: var(--card-bg-transparent); /* Dark transparent background */
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.15); /* Very light gold border */
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2); /* Subtle gold lift */
+        }
+        
+        /* Inner Glass Effect for amount display and buttons - UPDATED */
+        .glass-container-inner {
+            background-color: var(--input-bg);
+            transition: all 0.3s ease-in-out;
+            border-radius: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.3); /* Subtle gold border */
+        }
+
+        /* Custom Gold/Amber Color - UPDATED */
+        .accent-gold {
+            color: var(--primary-accent);
+        }
+        .bg-accent-gold {
+            background-color: var(--primary-accent);
+        }
+        .border-accent-gold {
+            border-color: var(--primary-accent);
+        }
+        .shadow-gold {
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.7), 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+        
+        /* Style for the selected button state - UPDATED (Uses Warning Color for Selection) */
+        .payment-method-button.selected {
+            border-color: var(--warning-color); 
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.8), 0 0 5px rgba(0, 0, 0, 0.5); 
+            background-color: rgba(17, 24, 39, 0.9);
+        }
+        .payment-method-button, .copy-button {
+            transition: all 0.3s ease-in-out;
+        }
+        .payment-method-button:hover {
+             background-color: rgba(17, 24, 39, 0.9);
+             border-color: var(--primary-accent);
+        }
+
+        /* Submit Button (Radiant Gold Gradient) - NEW */
+        .submit-gradient-btn {
+            background: linear-gradient(90deg, #F59E0B, #DC2626); /* Gold to Red Gradient */
+            color: #1F2937; /* Dark text for high contrast */
+            border-radius: 0.75rem;
+            padding: 0.8rem; 
+            font-size: 1rem; 
+            font-weight: 800;
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.8); /* Strong Gold Shadow */
+            transition: all 0.3s ease;
+            text-shadow: 0 0 2px rgba(0, 0, 0, 0.2); 
+            border: 1px solid var(--primary-accent);
+        }
+        .submit-gradient-btn:hover {
+             box-shadow: 0 10px 40px rgba(245, 158, 11, 1);
+             transform: translateY(-1px); 
+             color: #000;
+        }
+        
+        /* Address/TxID Input Style - UPDATED */
+        #txid-input, #payment-address, .ltr-text {
+            direction: ltr;
+            text-align: left;
+            background-color: var(--input-bg);
+            border-color: #4B5563;
+        }
+        #txid-input:focus {
+            border-color: var(--primary-accent); 
+            box-shadow: 0 0 0 1px var(--primary-accent);
+            outline: none;
+        }
+
+        /* --- Modal Styles --- */
+        #payment-modal {
+            position: fixed; 
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 50;
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            overflow-y: auto; 
+        }
+        .modal-content {
+            margin: 0; 
+            max-width: 95%;
+            max-height: 95vh; 
+        }
+        
+        /* --- Info Popover Styles - UPDATED --- */
+        .info-popover-container {
+            position: relative;
+            display: inline-block;
+        }
+        .info-popover-container .fas.fa-question-circle {
+            font-size: 1.5rem; 
+            color: var(--primary-accent); 
+            cursor: default; 
+            text-shadow: 0 0 5px rgba(245, 158, 11, 0.5);
+            transition: all 0.2s ease-in-out;
+        }
+        .info-popover-container .fas.fa-question-circle:hover {
+            color: var(--primary-light); 
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+        }
+        
+        /* Popover Content Styling - UPDATED */
+        .info-popover-content {
+            display: none; 
+            position: absolute;
+            top: 150%; 
+            right: -10px;
+            min-width: 280px;
+            background-color: #1a1a1a;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+            text-align: center;
+        }
+        /* Triangle Pointer - UPDATED */
+        .info-popover-content::before {
+            border-color: transparent transparent rgba(245, 158, 11, 0.5) transparent;
+        }
+        
+        /* --- Notification Modal - UPDATED --- */
+        #notification-box > div {
+             background-color: #1f2937; /* Dark Gray 800 */
+             border: 1px solid var(--primary-accent);
+             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8), 0 0 15px rgba(245, 158, 11, 0.4);
+        }
+        #notification-title {
+             color: var(--primary-accent);
+        }
+        #notification-box button {
+             background-color: var(--primary-accent);
+             color: #1f2937;
+             font-weight: 700;
+             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+             transition: background-color 0.2s;
+        }
+        #notification-box button:hover {
+             background-color: var(--primary-light);
+        }
+        
+        /* Countdown/Verification Timer Style - UPDATED */
+        .verification-timer {
+             box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); /* Gold glow */
+        }
+        
+        /* --- END OF BLACK FRIDAY THEME STYLES --- */
+        
+        .payment-container {
+             max-height: 95vh;
+             overflow-y: auto; 
+        }
+
+    </style>
+</head>
+<body class="p-2 sm:p-4 text-white">
+
+    <div class="payment-container max-w-xl w-full mx-auto glass-container p-3 sm:p-4 rounded-xl shadow-2xl shadow-black/50 transition-all">
+        <h2 class="text-xl sm:text-3xl font-extrabold text-white mb-3 text-center border-b-4 border-accent-gold pb-1">
+            <i class="fas fa-wallet mr-2 accent-gold"></i> Select Cryptocurrency Payment Method
+        </h2>
+
+        <div id="payment-amount-display" class="text-center mb-4 p-3 rounded-lg glass-container-inner">
+            <span class="text-gray-400 font-semibold text-sm sm:text-base">Total Amount Due:</span>
+            <span id="display-amount" class="text-xl sm:text-2xl font-extrabold accent-gold ml-2 ltr-text">$0.00</span>
+            <p id="amount-note" class="text-xs text-gray-500 mt-1">Please pay the amount above in your chosen currency.</p>
+        </div>
+
+        <div id="payment-methods" class="flex flex-col gap-3 mb-4">
+            
+            <div 
+                class="payment-method-button flex items-stretch glass-container-inner border-2 border-gray-700 rounded-lg cursor-pointer transition duration-300 ease-in-out hover:border-accent-gold focus:outline-none focus:ring-4 focus:ring-accent-gold/50 overflow-hidden"
+                data-currency="USDT TRC20" 
+                onclick="selectMethod(this)"
+                tabindex="0"
+            >
+                <img src="trc20.png" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0d0d0d/F59E0B?text=TRC20';" alt="USDT TRC20" class="h-auto w-12 sm:w-14 object-cover shadow-md border-r-2 border-accent-gold/50 flex-shrink-0">
+                <div class="method-text font-semibold text-sm sm:text-lg text-white flex-grow py-2 pl-4">USDT (TRON/TRC20)</div>
+            </div>
+
+            <div 
+                class="payment-method-button flex items-stretch glass-container-inner border-2 border-gray-700 rounded-lg cursor-pointer transition duration-300 ease-in-out hover:border-accent-gold focus:outline-none focus:ring-4 focus:ring-accent-gold/50 overflow-hidden"
+                data-currency="USDT BEP20" 
+                onclick="selectMethod(this)"
+                tabindex="0"
+            >
+                <img src="bep20.png" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0d0d0d/F59E0B?text=BEP20';" alt="USDT BEP20" class="h-auto w-12 sm:w-14 object-cover shadow-md border-r-2 border-accent-gold/50 flex-shrink-0">
+                <div class="method-text font-semibold text-sm sm:text-lg text-white flex-grow py-2 pl-4">USDT (BSC/BEP20)</div>
+            </div>
+
+            <div 
+                class="payment-method-button flex items-stretch glass-container-inner border-2 border-gray-700 rounded-lg cursor-pointer transition duration-300 ease-in-out hover:border-accent-gold focus:outline-none focus:ring-4 focus:ring-accent-gold/50 overflow-hidden"
+                data-currency="Litecoin" 
+                onclick="selectMethod(this)"
+                tabindex="0"
+            >
+                <img src="litecoin.png" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0d0d0d/F59E0B?text=LTC';" alt="Litecoin" class="h-auto w-12 sm:w-14 object-cover shadow-md border-r-2 border-accent-gold/50 flex-shrink-0">
+                <div class="method-text font-semibold text-sm sm:text-lg text-white flex-grow py-2 pl-4">Litecoin (LTC)</div>
+            </div>
+
+            <div 
+                class="payment-method-button flex items-stretch glass-container-inner border-2 border-gray-700 rounded-lg cursor-pointer transition duration-300 ease-in-out hover:border-accent-gold focus:outline-none focus:ring-4 focus:ring-accent-gold/50 overflow-hidden"
+                data-currency="Solana" 
+                onclick="selectMethod(this)"
+                tabindex="0"
+            >
+                <img src="solana.png" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0d0d0d/F59E0B?text=SOL';" alt="Solana" class="h-auto w-12 sm:w-14 object-cover shadow-md border-r-2 border-accent-gold/50 flex-shrink-0">
+                <div class="method-text font-semibold text-sm sm:text-lg text-white flex-grow py-2 pl-4">Solana (SOL)</div>
+            </div>
+
+            <div 
+                class="payment-method-button flex items-stretch glass-container-inner border-2 border-gray-700 rounded-lg cursor-pointer transition duration-300 ease-in-out hover:border-accent-gold focus:outline-none focus:ring-4 focus:ring-accent-gold/50 overflow-hidden"
+                data-currency="BNB" 
+                onclick="selectMethod(this)"
+                tabindex="0"
+            >
+                <img src="bnb.png" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0d0d0d/F59E0B?text=BNB';" alt="BNB" class="h-auto w-12 sm:w-14 object-cover shadow-md border-r-2 border-accent-gold/50 flex-shrink-0">
+                <div class="method-text font-semibold text-sm sm:text-lg text-white flex-grow py-2 pl-4">Binance Coin (BNB)</div>
+            </div>
+
+            <div 
+                class="payment-method-button flex items-stretch glass-container-inner border-2 border-gray-700 rounded-lg cursor-pointer transition duration-300 ease-in-out hover:border-accent-gold focus:outline-none focus:ring-4 focus:ring-accent-gold/50 overflow-hidden"
+                data-currency="TRX" 
+                onclick="selectMethod(this)"
+                tabindex="0"
+            >
+                <img src="tr.png" onerror="this.onerror=null; this.src='https://placehold.co/56x56/0d0d0d/F59E0B?text=TRX';" alt="TRX" class="h-auto w-12 sm:w-14 object-cover shadow-md border-r-2 border-accent-gold/50 flex-shrink-0">
+                <div class="method-text font-semibold text-sm sm:text-lg text-white flex-grow py-2 pl-4">Tron (TRX)</div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="splash-modal" class="fixed inset-0 bg-gray-900 bg-opacity-70 flex items-center justify-center p-4 z-50">
+        <div class="modal-content w-full max-w-sm glass-container p-6 rounded-xl shadow-2xl shadow-gold/50 transform transition-all duration-300 scale-100 border-accent-gold/50">
+            <h4 class="text-xl font-bold accent-gold mb-4 text-center"></h4>
+            <p class="text-gray-200 text-lg font-semibold mb-4 text-center">Copy TxID and verify with it</p>
+            
+            <div class="flex justify-center mb-6">
+                <img src="pay.png" onerror="this.onerror=null; this.src='https://placehold.co/250x120/1a1a1a/F59E0B?text=TxID+Verification+Example';" alt="Transaction ID example" class="rounded-lg border border-accent-gold/30">
+            </div>
+
+            <button 
+                id="splash-done-button"
+                onclick="closeSplashModal()" 
+                class="w-full submit-gradient-btn"
+            >
+                Done
+            </button>
+        </div>
+    </div>
+
+    <div id="payment-modal">
+        <div id="modal-content-card" class="modal-content w-full max-w-lg mx-auto glass-container p-4 sm:p-6 rounded-xl shadow-gold transform transition-all duration-300 scale-100">
+            <div id="modal-invoice-details" class="space-y-3">
+                </div>
+            <div id="verification-progress" class="hidden text-center p-4">
+                 </div>
+            <button 
+                id="cancel-button"
+                onclick="closePaymentModal()" 
+                class="w-full bg-gray-700 text-white font-bold py-3 px-6 rounded-lg mt-6 text-base sm:text-lg hover:bg-gray-600 transition duration-300 border-2 border-gray-600"
+            >
+                <i class="fas fa-chevron-left mr-2"></i> Cancel and Choose Another Method
+            </button>
+        </div>
+    </div>
+    
+    <div id="notification-box" class="fixed inset-0 bg-gray-900 bg-opacity-70 hidden items-center justify-center p-4 z-50" onclick="closeNotification()">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-2xl shadow-gold/30 max-w-sm w-full transform transition-all duration-300 scale-95 border border-accent-gold/50" onclick="event.stopPropagation()">
+            <h4 id="notification-title" class="text-xl font-bold accent-gold mb-3">Notification</h4>
+            <p id="notification-message" class="text-gray-200 mb-4"></p>
+            <button onclick="closeNotification()" class="w-full bg-accent-gold text-gray-900 py-2 rounded-lg font-bold hover:bg-primary-light transition shadow-md">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. LOCAL STORAGE & BASE AMOUNT SETUP ---
+        const LOCAL_STORAGE_KEY = 'orderCost'; 
+        const DEFAULT_USD_AMOUNT = 12.00;
+
+        let baseAmountString = localStorage.getItem(LOCAL_STORAGE_KEY);
+        let baseAmount = DEFAULT_USD_AMOUNT;
+        let originalInvoiceHTML = ''; 
+
+        if (baseAmountString) {
+            let cleanedAmount = baseAmountString.replace('$', '').trim();
+            let parsedAmount = parseFloat(cleanedAmount);
+            
+            if (!isNaN(parsedAmount) && parsedAmount > 0) {
+                baseAmount = parsedAmount;
+            }
+        }
+        
+        document.getElementById('display-amount').textContent = `$${baseAmount.toFixed(2)}`;
+
+        // --- 2. PAYMENT DETAILS (FIXED CONVERSION RATES PER $1 USD) ---
+        const PAYMENT_DETAILS = {
+            "USDT TRC20": { address: "TLLQXZgSWsA6XUbfnBXMQf2Uxi8CpfJN54", conversionRate: 1.00, currencySymbol: "USDT" },
+            "USDT BEP20": { address: "0x9e41239ef54a5bfdec23f8fb060f40e52d58b86a", conversionRate: 1.00, currencySymbol: "USDT" },
+            "Litecoin": { address: "ltc1qt89gcms2uwmtljljxl803ufcl7ka22yl2mflty", conversionRate: 0.012, currencySymbol: "LTC" },
+            "Solana": { address: "J5Y8aS8SrW7TQGdiThbrX89YxXnUHK4iLYCwEHVHWBmt", conversionRate: 0.0071, currencySymbol: "SOL" },
+            "BNB": { address: "0x9e41239ef54a5bfdec23f8fb060f40e52d58b86a", conversionRate: 0.0011, currencySymbol: "BNB" },
+            "TRX": { address: "TLLQXZgSWsA6XUbfnBXMQf2Uxi8CpfJN54", conversionRate: 3.57, currencySymbol: "TRX" }
+        };
+
+        // --- 3. UTILITY FUNCTIONS ---
+
+        function showNotification(title, message) {
+            document.getElementById('notification-title').textContent = title;
+            document.getElementById('notification-message').innerHTML = message;
+            document.getElementById('notification-box').classList.remove('hidden');
+            document.getElementById('notification-box').classList.add('flex');
+        }
+
+        function closeNotification() {
+            document.getElementById('notification-box').classList.add('hidden');
+            document.getElementById('notification-box').classList.remove('flex');
+        }
+
+        function closePaymentModal() {
+            const paymentModal = document.getElementById('payment-modal');
+            paymentModal.style.display = 'none';
+
+            const selectedButton = document.querySelector('.payment-method-button.selected');
+            if (selectedButton) {
+                selectedButton.classList.remove('selected');
+            }
+            
+            // Close info popover if open
+            const popover = document.getElementById('txid-info-popover');
+            if (popover) popover.classList.remove('show');
+
+            document.getElementById('modal-invoice-details').innerHTML = originalInvoiceHTML;
+            document.getElementById('modal-invoice-details').classList.remove('hidden');
+            document.getElementById('verification-progress').classList.add('hidden');
+            document.getElementById('cancel-button').classList.remove('hidden');
+        }
+        
+        function closeSplashModal() {
+            document.getElementById('splash-modal').classList.add('hidden');
+        }
+
+
+        function copyToClipboard(text, buttonElement) {
+            // ... (Copy logic remains the same)
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => {
+                        const originalText = buttonElement.innerHTML;
+                        buttonElement.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        showNotification("Success!", "Payment address has been successfully copied to the clipboard.");
+                        setTimeout(() => {
+                            buttonElement.innerHTML = originalText;
+                        }, 1500);
+                    })
+                    .catch(err => {
+                        console.error('Async Copy failed: ', err);
+                        showNotification("Error", "Could not copy the address. Please try the manual copy method.");
+                    });
+            } else {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.opacity = "0"; 
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                let success = false;
+                try {
+                    success = document.execCommand('copy');
+                } catch (err) {
+                    console.error('Legacy Copy failed: ', err);
+                }
+                document.body.removeChild(textArea);
+
+                if (success) {
+                    const originalText = buttonElement.innerHTML;
+                    buttonElement.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    showNotification("Success!", "Payment address has been successfully copied to the clipboard.");
+                    setTimeout(() => {
+                        buttonElement.innerHTML = originalText;
+                    }, 1500);
+                } else {
+                    buttonElement.innerHTML = 'Failed';
+                    showNotification("Error", "Could not copy the address. Please copy it manually.");
+                }
+            }
+        }
+
+        function startVerificationCountdown(txid) {
+            const progressDiv = document.getElementById('verification-progress');
+            const invoiceDiv = document.getElementById('modal-invoice-details');
+            const cancelButton = document.getElementById('cancel-button');
+            
+            invoiceDiv.classList.add('hidden');
+            cancelButton.classList.add('hidden'); 
+            progressDiv.classList.remove('hidden');
+
+            const countdownDuration = 30;
+            let timeLeft = countdownDuration;
+            
+            // UPDATED: Styling for verification progress
+            progressDiv.innerHTML = `
+                <div class="space-y-4">
+                    <h3 class="text-xl sm:text-2xl font-bold accent-gold text-center">
+                        <i class="fas fa-spinner fa-spin mr-2"></i> Verifying Transaction Proof...
+                    </h3>
+                    <p class="text-gray-300 text-sm sm:text-base">
+                        Transaction ID submitted: <span class="font-mono accent-gold break-all ltr-text">${txid}</span>
+                    </p>
+                    <div class="p-3 glass-container-inner rounded-lg verification-timer">
+                        <p class="text-lg font-semibold text-white">
+                            Time Remaining: <span id="countdown-timer" class="accent-gold text-2xl font-extrabold">${timeLeft}</span> seconds
+                        </p>
+                    </div>
+                    <p class="text-xs text-gray-500">
+                        This process is an automated simulation of blockchain confirmation and manual system checks.
+                    </p>
+                </div>
+            `;
+
+            const timerElement = document.getElementById('countdown-timer');
+            
+            const countdownInterval = setInterval(() => {
+                timeLeft -= 1;
+                if (timerElement) {
+                    timerElement.textContent = timeLeft;
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    
+                    invoiceDiv.innerHTML = originalInvoiceHTML;
+                    invoiceDiv.classList.remove('hidden');
+                    progressDiv.classList.add('hidden');
+                    cancelButton.classList.remove('hidden');
+
+                    const failureMessage = `
+                        <p class="text-red-400 font-bold mb-3">This TxID does not meet the standards for confirmation. Possible reasons include:</p>
+                        <ul class="list-disc ml-5 text-left space-y-1">
+                            <li>1. Fake or Invalid Transaction ID (TxID).</li>
+                            <li>2. Not the sufficient payment amount.</li>
+                            <li>3. Not the correct network or our destination wallet address.</li>
+                        </ul>
+                        <p class="mt-3">Please try again with the correct details or contact support.</p>
+                    `;
+                    showNotification("Verification Failed", failureMessage);
+                }
+            }, 1000);
+        }
+        
+        function selectMethod(element) {
+            document.querySelectorAll('.payment-method-button').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+
+            const currencyName = element.dataset.currency;
+            const details = PAYMENT_DETAILS[currencyName];
+            const invoiceDetailsDiv = document.getElementById('modal-invoice-details');
+            const paymentModal = document.getElementById('payment-modal');
+            const txidPopover = document.getElementById('txid-info-popover');
+
+            if (!details) {
+                closePaymentModal();
+                showNotification("Error", "Invalid payment method selected.");
+                return;
+            }
+
+            const requiredCryptoAmount = (baseAmount * details.conversionRate).toFixed(
+                details.currencySymbol === 'USDT' || details.currencySymbol === 'TRX' ? 2 : 4
+            );
+            
+            let networkDisplayName = currencyName.includes('TRC20') ? 'TRON Network (TRC20)' : 
+                                     currencyName.includes('BEP20') ? 'Binance Smart Chain Network (BEP20)' : currencyName;
+            
+            let currencyDisplayName = currencyName === 'Litecoin' ? 'Litecoin (LTC)' : 
+                                      currencyName === 'Solana' ? 'Solana (SOL)' : 
+                                      currencyName === 'BNB' ? 'Binance Coin (BNB)' : 
+                                      currencyName === 'TRX' ? 'Tron (TRX)' : currencyName;
+
+            // 3. Generate Invoice Content - UPDATED STYLES/CLASSES
+            const newInvoiceHTML = `
+                <h3 class="text-lg sm:text-xl font-bold accent-gold text-center border-b-2 border-accent-gold pb-2 mb-4">
+                    Manual Payment Instructions: ${currencyDisplayName}
+                </h3>
+                <p class="text-center font-medium text-red-400 text-xs sm:text-sm mb-4">
+                    Important: You must send the **EXACT AMOUNT** specified below to the correct address. Verification is manual.
+                </p>
+                
+                <div class="flex justify-between items-center py-2 border-b border-gray-700">
+                    <span class="font-medium text-gray-400 text-sm sm:text-base">Required Crypto Amount:</span>
+                    <span class="font-bold text-white text-sm sm:text-base ltr-text">${requiredCryptoAmount} ${details.currencySymbol}</span>
+                </div>
+                
+                <div class="flex justify-between items-center py-2 border-b border-gray-700">
+                    <span class="font-medium text-gray-400 text-sm sm:text-base">Payment Network:</span>
+                    <span class="font-bold text-white text-sm sm:text-base">${networkDisplayName}</span>
+                </div>
+                
+                <div class="flex flex-col justify-between items-start py-2 border-b border-gray-700">
+                    <span class="font-medium text-gray-400 mb-2 text-sm sm:text-base">Deposit Address:</span>
+                    <div class="flex items-center space-x-2 bg-gray-900 p-2 rounded-lg border border-gray-700 w-full">
+                        <span id="payment-address" class="font-mono text-xs sm:text-sm accent-gold truncate w-full" dir="ltr">${details.address}</span>
+                        <button class="copy-button accent-gold font-medium hover:text-primary-light transition duration-150 flex-shrink-0 text-sm sm:text-base" onclick="copyToClipboard('${details.address}', this)">
+                            <i class="far fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+                
+                <form class="submission-form mt-6 pt-4 border-t border-gray-700" onsubmit="submitPaymentProof(event)">
+                    <div class="flex items-center mb-2">
+                        <label for="txid-input" class="font-semibold text-gray-300 text-sm sm:text-base">
+                            Step 2: Submit Transaction ID (TxID/Hash)
+                        </label>
+                        
+                        <span class="info-popover-container ml-2">
+                            <i class="fas fa-question-circle text-gray-500 transition"></i>
+                            <div id="txid-info-popover" class="info-popover-content"> 
+                                <p class="text-sm font-semibold text-white">Copy TxID and paste it to verify payment.</p>
+                                <img src="pay.png" onerror="this.onerror=null; this.src='https://placehold.co/200x100/1a1a1a/F59E0B?text=TxID+Example';" alt="Transaction ID example">
+                            </div>
+                        </span>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="txid-input" 
+                        class="w-full p-3 border rounded-lg bg-gray-900 text-white box-border text-xs sm:text-sm shadow-inner shadow-black/30"
+                        placeholder="Enter the transaction Hash (e.g., 0x... or 18b...)" 
+                        required
+                        dir="ltr"
+                    >
+                    
+                    <button type="submit" class="w-full submit-gradient-btn mt-4">
+                        Submit Payment Proof for Verification
+                    </button>
+                </form>
+            `;
+            
+            originalInvoiceHTML = newInvoiceHTML;
+
+            // 4. Display Content
+            invoiceDetailsDiv.innerHTML = originalInvoiceHTML;
+            document.getElementById('verification-progress').classList.add('hidden');
+            document.getElementById('cancel-button').classList.remove('hidden');
+            paymentModal.style.display = 'flex'; 
+            paymentModal.scrollTop = 0;
+            
+            // Show the TxID popover once the modal is open
+            setTimeout(() => {
+                const txidPop = document.getElementById('txid-info-popover');
+                if(txidPop) txidPop.classList.add('show');
+            }, 50); 
+        }
+
+        function submitPaymentProof(event) {
+            event.preventDefault();
+            const txidInput = document.getElementById('txid-input');
+            const txid = txidInput.value.trim();
+
+            if (!txid) {
+                showNotification("Error", "Please enter a valid Transaction ID (TxID) to submit proof.");
+                return;
+            }
+
+            startVerificationCountdown(txid);
+        }
+        
+        // Listener to close popover when clicking anywhere else
+        document.addEventListener('click', function(event) {
+            const popover = document.getElementById('txid-info-popover');
+            const paymentModal = document.getElementById('payment-modal');
+
+            if (popover && popover.classList.contains('show') && paymentModal.style.display === 'flex') {
+                const isClickInside = event.target.closest('.info-popover-content') || event.target.closest('.info-popover-container');
+                if (!isClickInside) {
+                    popover.classList.remove('show');
+                }
+            }
+        });
+
+    </script>
+
+</body>
+</html>
